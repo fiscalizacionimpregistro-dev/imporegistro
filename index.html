@@ -1275,7 +1275,7 @@ options: { responsive: true, maintainAspectRatio: false }
                                 ${!esConsulta ? `
                                 <label for="file_${k}" title="Adjuntar PDF o Imagen" class="cursor-pointer p-1.5 text-slate-600 hover:text-vinotinto hover:bg-white rounded-lg border border-slate-200 transition shadow-sm flex items-center justify-center bg-white">
                                     <i class="fa-solid fa-paperclip text-xs"></i>
-                                    <input type="file" id="file_${k}" accept="application/pdf,image/png,image/jpeg,image/jpg" class="hidden" onchange="actualizarNombreAdjunto(this, 'label_${k}')">
+                                    <input type="file" id="file_${k}" accept="application/pdf,image/png,image/jpeg,image/jpg" class="hidden" onchange="actualizarNombreAdjunto(this, 'label_${k}', '${k}')">
                                 </label>
                                 ` : ''}
                                 <span id="label_${k}" class="text-[10px] text-slate-400 max-w-[120px] truncate hidden"></span>
