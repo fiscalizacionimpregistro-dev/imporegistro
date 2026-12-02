@@ -360,4 +360,1208 @@
                 <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
                     <div>
                         <label class="block text-xs font-semibold text-slate-600 mb-1">Número de Archivo</label>
-                        <input type="text" id="campoArchivo" required class="w-full px-
+                        <input type="text" id="campoArchivo" required class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-vinotinto">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Liquidación</label>
+                        <input type="text" id="campoLiquidacion" required class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-vinotinto">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Beneficiario</label>
+                        <input type="text" id="campoBeneficiario" required class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-vinotinto">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Identificación</label>
+                        <input type="text" id="campoIdentificacion" required class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-vinotinto">
+                    </div>
+                    <div class="md:col-span-4">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Estado</label>
+                        <select id="campoEstado" class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-vinotinto bg-white">
+                            <option value="Pendiente">Pendiente</option>
+                            <option value="Aprobado">Aprobado</option>
+                            <option value="En Revisión">En Revisión</option>
+                            <option value="Rechazado">Rechazado</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="pt-4 border-t border-slate-100">
+                    <h4 class="text-sm font-bold text-slate-700 mb-3">Checklist de Documentos (PDF o Imagen)</h4>
+                    <div id="contenedorDocs" class="space-y-3"></div>
+                </div>
+
+                <div class="flex justify-end space-x-2 pt-4 border-t border-slate-100">
+                    <button type="button" onclick="cerrarModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 rounded-lg hover:bg-slate-200">Cancelar</button>
+                    <button type="submit" id="btnGuardar" class="px-5 py-2.5 text-xs font-semibold text-white bg-vinotinto rounded-lg hover-bg-vinotinto shadow-sm">Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Visor Documentos / Imágenes -->
+    <div id="modalPdfViewer" class="fixed inset-0 bg-slate-900 bg-opacity-70 hidden flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-5xl w-full h-[88vh] flex flex-col overflow-hidden">
+            <div class="p-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+                <h3 id="pdfTituloModal" class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                    <i class="fa-solid fa-file-pdf text-red-500"></i> Previsualización de Documento
+                </h3>
+                <div class="flex items-center space-x-2">
+                    <a id="btnPdfPestanaNueva" href="#" target="_blank" class="text-xs bg-slate-200 hover:bg-slate-300 text-slate-700 px-3 py-1.5 rounded-lg font-medium transition">
+                        <i class="fa-solid fa-external-link mr-1"></i>Abrir en Drive
+                    </a>
+                    <button onclick="cerrarModalPdf()" class="text-slate-400 hover:text-slate-600 text-lg p-1">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="flex-1 bg-slate-800">
+                <iframe id="iframePdfViewer" class="w-full h-full border-none"></iframe>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Animación de Carga / Progreso -->
+    <div id="modalLoading" class="fixed inset-0 bg-slate-900 bg-opacity-80 hidden flex-col items-center justify-center p-4 z-[60] backdrop-blur-sm transition-opacity">
+        <div class="bg-white p-8 rounded-2xl shadow-2xl flex flex-col items-center max-w-sm w-full text-center">
+            <div class="relative w-16 h-16 mb-4">
+                <div class="absolute inset-0 rounded-full border-4 border-slate-100"></div>
+                <div class="absolute inset-0 rounded-full border-4 border-vinotinto border-t-transparent animate-spin"></div>
+                <i class="fa-solid fa-cloud-arrow-up absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-slate-400 text-lg"></i>
+            </div>
+            
+            <h3 class="text-lg font-bold text-slate-800 mb-2">Guardando Registros</h3>
+            
+            <div class="w-full bg-slate-100 rounded-full h-2 mb-3 overflow-hidden">
+                <div id="loadingBar" class="bg-vinotinto h-2 rounded-full w-0 transition-all duration-500 ease-out"></div>
+            </div>
+            
+            <p id="loadingText" class="text-sm font-medium text-slate-500">Procesando información...</p>
+        </div>
+    </div>
+
+    <script>
+        const POST_API_URL = "https://script.google.com/macros/s/AKfycbxZu22Lg3TEBUdtuE7jjjDR_2iR3TCXFT78WYrlvWYXJPH1NOje88SuZ89m3oATFeu-Hg/exec";
+
+        const docKeys = [
+            'doc1', 'doc2', 'doc3', 'doc4', 'doc5', 'doc6', 'doc7', 'doc8',
+            'doc9', 'doc10', 'doc11', 'doc12', 'doc13', 'doc14', 'doc15', 'doc16'
+        ];
+
+        const docNames = {
+            'doc1': '1. ESTADO DE LIQUIDACIÓN EN SAP Y PDTIR',
+            'doc2': '2. FOLIO DE MATRICULA EN VUR ORIP',
+            'doc3': '3. REQUERIMIENTO DE INFORMACION A LA ORIP',
+            'doc4': '4. RESPUESTA DE LA ORIP',
+            'doc5': '5. REQUERIMIENTO CERTIFICACION DEL PAGO A TESORERIA',
+            'doc6': '6. CERTIFICACION DE TESORERIA',
+            'doc7': '7. ESCRITURA PUBLICA PDTIR',
+            'doc8': '8. LIQUIDACION BF DE PDTIR',
+            'doc9': '9. CARTA DE INVITACION A PAGO',
+            'doc10': '10. INFORME INVESTIGACION TRIBUTARIA',
+            'doc11': '11. DENUNCIA PENAL (FISCALIA)',
+            'doc12': '12. OFICIO REMISION A ORIP Y SNR',
+            'doc13': '13. DERECHOS DE PETICION Y RESPUESTAS',
+            'doc14': '14. SOPORTE DE PAGO BF Y VERIFICACION',
+            'doc15': '15. COMUNICADO A LA ORIP DEL PAGO',
+            'doc16': '16. OTROS'
+        };
+
+        let datosGlobales = [];
+        let datosFiltrados = [];
+        let usuarioActual = null;
+        let existingDocsMap = {};
+        let docsToDeleteList = [];
+        let chartEstadosInstance = null;
+        let chartChecklistInstance = null;
+
+        let paginaActual = 1;
+        let registrosPorPagina = 25;
+        let estadoFiltroActivo = 'TODOS';
+
+        // -------------------------------------------------------------
+        // LÓGICA DE LOGIN Y RECUPERACIÓN DE CONTRASEÑA
+        // -------------------------------------------------------------
+        function togglePasswordVisibility() {
+            const input = document.getElementById("loginPassword");
+            const icon = document.getElementById("iconTogglePass");
+            if (!input || !icon) return;
+            if (input.type === "password") {
+                input.type = "text";
+                icon.classList.replace("fa-eye", "fa-eye-slash");
+            } else {
+                input.type = "password";
+                icon.classList.replace("fa-eye-slash", "fa-eye");
+            }
+        }
+
+        function mostrarVistaRecuperar() {
+            document.getElementById("vistaFormLogin").classList.add("hidden");
+            document.getElementById("vistaFormRecuperar").classList.remove("hidden");
+            document.getElementById("alertaRecuperar").classList.add("hidden");
+            const emailLogin = document.getElementById("loginEmail").value;
+            if (emailLogin) document.getElementById("recoverEmail").value = emailLogin;
+        }
+
+        function mostrarVistaLogin() {
+            document.getElementById("vistaFormRecuperar").classList.add("hidden");
+            document.getElementById("vistaFormLogin").classList.remove("hidden");
+            document.getElementById("alertaLogin").classList.add("hidden");
+        }
+
+        function mostrarAlerta(idElemento, mensaje, esExito) {
+            const box = document.getElementById(idElemento);
+            box.classList.remove("hidden", "bg-red-50", "text-red-700", "border-red-200", "bg-emerald-50", "text-emerald-700", "border-emerald-200");
+            if (esExito) {
+                box.classList.add("bg-emerald-50", "text-emerald-700", "border", "border-emerald-200");
+                box.innerHTML = `<i class="fa-solid fa-circle-check text-sm"></i><span>${mensaje}</span>`;
+            } else {
+                box.classList.add("bg-red-50", "text-red-700", "border", "border-red-200");
+                box.innerHTML = `<i class="fa-solid fa-circle-exclamation text-sm"></i><span>${mensaje}</span>`;
+            }
+        }
+
+        function ejecutarJSONP(url, callbackName) {
+            return new Promise((resolve, reject) => {
+                const script = document.createElement('script');
+                const timeout = setTimeout(() => {
+                    delete window[callbackName];
+                    script.remove();
+                    reject(new Error("Tiempo de espera agotado"));
+                }, 15000);
+
+                window[callbackName] = function(data) {
+                    clearTimeout(timeout);
+                    delete window[callbackName];
+                    script.remove();
+                    resolve(data);
+                };
+
+                script.onerror = function() {
+                    clearTimeout(timeout);
+                    delete window[callbackName];
+                    script.remove();
+                    reject(new Error("Error de conexión con el servidor"));
+                };
+
+                script.src = url;
+                document.body.appendChild(script);
+            });
+        }
+
+        async function procesarLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById("loginEmail").value.trim();
+            const password = document.getElementById("loginPassword").value.trim();
+            const btn = document.getElementById("btnSubmitLogin");
+
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>Verificando credenciales...</span>`;
+
+            try {
+                const cbName = "cbLogin_" + Date.now();
+                const url = `${POST_API_URL}?action=login&email=${encodeURIComponent(email)}&password=${encodeURIComponent(password)}&callback=${cbName}&_t=${Date.now()}`;
+                const resp = await ejecutarJSONP(url, cbName);
+
+                if (resp && resp.autorizado && resp.usuario) {
+                    usuarioActual = resp.usuario;
+                    document.getElementById("pantallaLogin").classList.add("hidden");
+                    document.getElementById("appPrincipal").classList.remove("hidden");
+
+                    const btnNuevo = document.getElementById("btnNuevoRegistro");
+                    if (usuarioActual.rol === "Consulta" && btnNuevo) {
+                        btnNuevo.classList.add("hidden");
+                    } else if (btnNuevo) {
+                        btnNuevo.classList.remove("hidden");
+                    }
+
+                    actualizarPerfilUsuarioUI();
+                    cargarDatos();
+                } else {
+                    mostrarAlerta("alertaLogin", (resp && resp.mensaje) ? resp.mensaje : "Credenciales inválidas.", false);
+                }
+            } catch (err) {
+                mostrarAlerta("alertaLogin", "No se pudo conectar con Google Apps Script. Verifica la implementación.", false);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<span>Ingresar al Sistema</span><i class="fa-solid fa-arrow-right text-xs"></i>`;
+            }
+        }
+
+        async function procesarRecuperacion(e) {
+            e.preventDefault();
+            const email = document.getElementById("recoverEmail").value.trim();
+            const btn = document.getElementById("btnSubmitRecover");
+
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>Enviando correo...</span>`;
+
+            try {
+                const cbName = "cbRecover_" + Date.now();
+                const url = `${POST_API_URL}?action=recover&email=${encodeURIComponent(email)}&callback=${cbName}&_t=${Date.now()}`;
+                const resp = await ejecutarJSONP(url, cbName);
+
+                if (resp && resp.enviado) {
+                    mostrarAlerta("alertaRecuperar", resp.mensaje, true);
+                } else {
+                    mostrarAlerta("alertaRecuperar", (resp && resp.mensaje) ? resp.mensaje : "No se pudo enviar el correo.", false);
+                }
+            } catch (err) {
+                mostrarAlerta("alertaRecuperar", "Error de conexión al intentar enviar el correo.", false);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fa-solid fa-paper-plane text-xs"></i><span>Enviar contraseña a mi correo</span>`;
+            }
+        }
+
+        function cerrarSesion() {
+            usuarioActual = null;
+            document.getElementById("loginPassword").value = "";
+            document.getElementById("alertaLogin").classList.add("hidden");
+            document.getElementById("appPrincipal").classList.add("hidden");
+            document.getElementById("pantallaLogin").classList.remove("hidden");
+        }
+
+        // -------------------------------------------------------------
+        // CARGA Y RENDERIZADO DE DATOS
+        // -------------------------------------------------------------
+        function cargarDatos() {
+            const timestamp = new Date().getTime();
+            const script = document.createElement('script');
+            script.src = `${POST_API_URL}?action=getData&callback=procesarDatosGoogle&_t=${timestamp}`;
+            
+            const scriptsAntiguos = document.querySelectorAll('script[src*="procesarDatosGoogle"]');
+            scriptsAntiguos.forEach(s => s.remove());
+
+            script.onerror = function() {
+                document.getElementById("tablaCuerpo").innerHTML = `
+                    <tr>
+                        <td colspan="8" class="text-center py-6 text-red-500 font-medium">
+                            <i class="fa-solid fa-triangle-exclamation text-2xl mb-2"></i>
+                            <p>Error de conexión con Google Apps Script.</p>
+                        </td>
+                    </tr>`;
+            };
+
+            document.body.appendChild(script);
+        }
+
+        function procesarDatosGoogle(respuesta) {
+            if (respuesta && respuesta.registros) {
+                datosGlobales = respuesta.registros;
+            } else if (Array.isArray(respuesta)) {
+                datosGlobales = respuesta;
+            } else {
+                datosGlobales = [];
+            }
+
+            aplicarFiltrosYRenderizar();
+            actualizarDashboard(datosGlobales);
+        }
+
+        function actualizarPerfilUsuarioUI() {
+            const userContainer = document.getElementById("infoUsuarioHeader");
+            if (userContainer && usuarioActual) {
+                userContainer.innerHTML = `
+                    <div class="flex items-center space-x-2 bg-slate-900/30 px-3 py-1.5 rounded-xl border border-white/10 text-xs">
+                        <div class="w-7 h-7 rounded-full bg-verde-valle text-white flex items-center justify-center font-bold text-xs border border-white/20">
+                            ${usuarioActual.nombre ? usuarioActual.nombre.charAt(0).toUpperCase() : 'U'}
+                        </div>
+                        <div class="hidden sm:block text-left">
+                            <p class="font-semibold text-white leading-none">${usuarioActual.nombre || 'Usuario'}</p>
+                            <p class="text-[10px] text-sky-200 opacity-90 mt-0.5">${usuarioActual.rol || 'Consulta'}</p>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function esUrlValida(url) {
+            return url && typeof url === 'string' && url.trim().length > 10 && url.trim().indexOf('http') === 0;
+        }
+
+        function filtrarPorEstado(estado) {
+            estadoFiltroActivo = estado;
+            
+            ['TODOS', 'Pendiente', 'En Revisión', 'Aprobado', 'INCOMPLETOS'].forEach(est => {
+                const btn = document.getElementById(`btnFiltro${est}`);
+                if (btn) {
+                    if (est === estado) {
+                        btn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-vinotinto text-white shadow-sm transition";
+                    } else {
+                        btn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition";
+                    }
+                }
+            });
+
+            paginaActual = 1;
+            aplicarFiltrosYRenderizar();
+        }
+
+        function limpiarTodosFiltros() {
+            document.getElementById("inputBuscar").value = "";
+            document.getElementById("filtroColArchivo").value = "";
+            document.getElementById("filtroColLiquidacion").value = "";
+            document.getElementById("filtroColBeneficiario").value = "";
+            document.getElementById("filtroColIdentificacion").value = "";
+            document.getElementById("filtroColEstado").value = "";
+            document.getElementById("filtroColDocs").value = "";
+            document.getElementById("filtroColModificacion").value = "";
+            filtrarPorEstado('TODOS');
+        }
+
+        function aplicarFiltrosYRenderizar() {
+            const query = (document.getElementById("inputBuscar")?.value || "").toLowerCase().trim();
+            const fArchivo = (document.getElementById("filtroColArchivo")?.value || "").toLowerCase().trim();
+            const fLiquidacion = (document.getElementById("filtroColLiquidacion")?.value || "").toLowerCase().trim();
+            const fBeneficiario = (document.getElementById("filtroColBeneficiario")?.value || "").toLowerCase().trim();
+            const fIdentificacion = (document.getElementById("filtroColIdentificacion")?.value || "").toLowerCase().trim();
+            const fEstado = (document.getElementById("filtroColEstado")?.value || "").toLowerCase().trim();
+            const fDocs = (document.getElementById("filtroColDocs")?.value || "").toLowerCase().trim();
+            const fModificacion = (document.getElementById("filtroColModificacion")?.value || "").toLowerCase().trim();
+
+            datosFiltrados = datosGlobales.filter(item => {
+                const archivoStr = String(item.archivo || "").toLowerCase();
+                const liquidacionStr = String(item.liquidacion || "").toLowerCase();
+                const beneficiarioStr = String(item.beneficiario || "").toLowerCase();
+                const identificacionStr = String(item.identificacion || "").toLowerCase();
+                const estadoStr = String(item.estado || "").toLowerCase();
+                const modificacionStr = String(item.ultimaModificacion || "Sin registro").toLowerCase();
+
+                let docsCount = 0;
+                if (item.docs) {
+                    Object.values(item.docs).forEach(url => {
+                        if (esUrlValida(url)) docsCount++;
+                    });
+                }
+                const docsStr = `${docsCount}/16`;
+
+                const coincideTextoGlobal = !query ||
+                    archivoStr.includes(query) ||
+                    liquidacionStr.includes(query) ||
+                    beneficiarioStr.includes(query) ||
+                    identificacionStr.includes(query) ||
+                    estadoStr.includes(query);
+
+                const coincideColumnas =
+                    (!fArchivo || archivoStr.includes(fArchivo)) &&
+                    (!fLiquidacion || liquidacionStr.includes(fLiquidacion)) &&
+                    (!fBeneficiario || beneficiarioStr.includes(fBeneficiario)) &&
+                    (!fIdentificacion || identificacionStr.includes(fIdentificacion)) &&
+                    (!fEstado || estadoStr.includes(fEstado)) &&
+                    (!fDocs || docsStr.includes(fDocs) || String(docsCount) === fDocs) &&
+                    (!fModificacion || modificacionStr.includes(fModificacion));
+
+                let coincideEstado = true;
+                if (estadoFiltroActivo === 'INCOMPLETOS') {
+                    coincideEstado = docsCount < 16;
+                } else if (estadoFiltroActivo && estadoFiltroActivo !== 'TODOS') {
+                    coincideEstado = String(item.estado || "").trim().toLowerCase() === String(estadoFiltroActivo).trim().toLowerCase();
+                }
+
+                return coincideTextoGlobal && coincideColumnas && coincideEstado;
+            });
+
+            paginaActual = 1;
+            renderizarTabla();
+        }
+
+        function renderizarTabla() {
+            const tbody = document.getElementById("tablaCuerpo");
+            document.getElementById("cantRegistros").innerText = datosFiltrados.length;
+
+            if (datosFiltrados.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" class="text-center py-6 text-slate-400">No se encontraron registros.</td></tr>`;
+                actualizarPaginacion(0);
+                return;
+            }
+
+            const inicio = (paginaActual - 1) * registrosPorPagina;
+            const fin = inicio + registrosPorPagina;
+            const datosPagina = datosFiltrados.slice(inicio, fin);
+
+            const esConsulta = usuarioActual && usuarioActual.rol === "Consulta";
+
+            tbody.innerHTML = datosPagina.map(item => {
+                let contadorDocs = 0;
+                if (item.docs) {
+                    Object.values(item.docs).forEach(url => {
+                        if (esUrlValida(url)) contadorDocs++;
+                    });
+                }
+
+                let badgeColor = "bg-amber-100 text-amber-800";
+                if (item.estado === "Aprobado") badgeColor = "bg-emerald-100 text-emerald-800";
+                if (item.estado === "Rechazado") badgeColor = "bg-red-100 text-red-800";
+                if (item.estado === "En Revisión") badgeColor = "bg-blue-100 text-blue-800";
+
+                return `
+                    <tr class="hover:bg-sky-50/40 transition duration-150">
+                        <td class="py-2.5 px-4 font-semibold text-slate-700">${item.archivo}</td>
+                        <td class="py-2.5 px-4">${item.liquidacion}</td>
+                        <td class="py-2.5 px-4">${item.beneficiario}</td>
+                        <td class="py-2.5 px-4">${item.identificacion}</td>
+                        <td class="py-2.5 px-4">
+                            <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full ${badgeColor}">${item.estado}</span>
+                        </td>
+                        <td class="py-2.5 px-4 text-center">
+                            <span class="text-[11px] font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">
+                                <i class="fa-solid fa-paperclip mr-1"></i>${contadorDocs}/16
+                            </span>
+                        </td>
+                        <td class="py-2.5 px-4 text-slate-400 text-[11px]">${item.ultimaModificacion || 'Sin registro'}</td>
+                        <td class="py-2.5 px-4 text-center space-x-1">
+                            ${esConsulta ? `
+                                <button onclick="abrirModalEditar(${item.fila})" title="Ver detalles" class="text-slate-500 hover:text-vinotinto p-1.5 rounded-lg hover:bg-slate-100 transition">
+                                    <i class="fa-solid fa-eye text-sm"></i>
+                                </button>
+                            ` : `
+                                <button onclick="abrirModalEditar(${item.fila})" title="Editar registro" class="text-slate-500 hover:text-vinotinto p-1.5 rounded-lg hover:bg-slate-100 transition">
+                                    <i class="fa-solid fa-pen-to-square text-sm"></i>
+                                </button>
+                            `}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            actualizarPaginacion(datosFiltrados.length);
+        }
+
+        function actualizarPaginacion(totalItems) {
+            const totalPaginas = Math.ceil(totalItems / registrosPorPagina) || 1;
+            document.getElementById("infoPaginacion").innerText = `Página ${paginaActual} de ${totalPaginas}`;
+            
+            document.getElementById("btnPagAnt").disabled = paginaActual === 1;
+            document.getElementById("btnPagSig").disabled = paginaActual === totalPaginas;
+        }
+
+        function paginaAnterior() {
+            if (paginaActual > 1) { paginaActual--; renderizarTabla(); }
+        }
+
+        function paginaSiguiente() {
+            const totalPaginas = Math.ceil(datosFiltrados.length / registrosPorPagina);
+            if (paginaActual < totalPaginas) { paginaActual++; renderizarTabla(); }
+        }
+
+        function cambiarRegistrosPorPagina() {
+            registrosPorPagina = parseInt(document.getElementById("selectRegistrosPorPagina").value, 10);
+            paginaActual = 1;
+            renderizarTabla();
+        }
+
+        function abrirVisorPdf(url, tituloDoc) {
+            if (!url) return;
+            const modal = document.getElementById("modalPdfViewer");
+            const iframe = document.getElementById("iframePdfViewer");
+            const btnNew = document.getElementById("btnPdfPestanaNueva");
+            document.getElementById("pdfTituloModal").innerText = tituloDoc || "Previsualización de Documento";
+
+            let previewUrl = url;
+            if (url.includes("drive.google.com")) {
+                const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/id=([a-zA-Z0-9_-]+)/);
+                if (match && match[1]) {
+                    previewUrl = `https://drive.google.com/file/d/${match[1]}/preview`;
+                }
+            }
+
+            iframe.src = previewUrl;
+            btnNew.href = url;
+            modal.classList.remove("hidden");
+        }
+
+        function cerrarModalPdf() {
+            const modal = document.getElementById("modalPdfViewer");
+            const iframe = document.getElementById("iframePdfViewer");
+            iframe.src = "";
+            modal.classList.add("hidden");
+        }
+
+        function exportarExcel() {
+            if (datosFiltrados.length === 0) {
+                alert("No hay datos para exportar.");
+                return;
+            }
+
+            const exportData = datosFiltrados.map(item => ({
+                "N° Archivo": item.archivo,
+                "Liquidación": item.liquidacion,
+                "Beneficiario": item.beneficiario,
+                "Identificación": item.identificacion,
+                "Estado": item.estado,
+                "Última Modificación": item.ultimaModificacion,
+                "1. ESTADO DE LIQUIDACIÓN EN SAP Y PDTIR": item.docs.doc1,
+                "2. FOLIO DE MATRICULA EN VUR ORIP": item.docs.doc2,
+                "3. REQUERIMIENTO DE INFORMACION A LA ORIP": item.docs.doc3,
+                "4. RESPUESTA DE LA ORIP": item.docs.doc4,
+                "5. REQUERIMIENTO CERTIFICACION DEL PAGO A TESORERIA": item.docs.doc5,
+                "6. CERTIFICACION DE TESORERIA": item.docs.doc6,
+                "7. ESCRITURA PUBLICA PDTIR": item.docs.doc7,
+                "8. LIQUIDACION BF DE PDTIR": item.docs.doc8,
+                "9. CARTA DE INVITACION A PAGO": item.docs.doc9,
+                "10. INFORME INVESTIGACION TRIBUTARIA": item.docs.doc10,
+                "11. DENUNCIA PENAL (FISCALIA)": item.docs.doc11,
+                "12. OFICIO REMISION A ORIP Y SNR": item.docs.doc12,
+                "13. DERECHOS DE PETICION Y RESPUESTAS": item.docs.doc13,
+                "14. SOPORTE DE PAGO BF Y VERIFICACION": item.docs.doc14,
+                "15. COMUNICADO A LA ORIP DEL PAGO": item.docs.doc15,
+                "16. OTROS": item.docs.doc16
+            }));
+
+            const worksheet = XLSX.utils.json_to_sheet(exportData);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, "Expedientes");
+            XLSX.writeFile(workbook, `Reporte_Expedientes_${new Date().toISOString().slice(0,10)}.xlsx`);
+        }
+
+        function cambiarVista(vista) {
+            const vistaReg = document.getElementById("vistaRegistros");
+            const vistaDash = document.getElementById("vistaDashboard");
+            const btnReg = document.getElementById("tabBtnRegistros");
+            const btnDash = document.getElementById("tabBtnDashboard");
+
+            if (vista === 'registros') {
+                vistaReg.classList.remove("hidden");
+                vistaDash.classList.add("hidden");
+                btnReg.className = "px-4 py-2 rounded-lg text-sm font-semibold transition bg-white text-vinotinto shadow";
+                btnDash.className = "px-4 py-2 rounded-lg text-sm font-semibold transition text-white hover:bg-white hover:bg-opacity-10";
+            } else {
+                vistaReg.classList.add("hidden");
+                vistaDash.classList.remove("hidden");
+                btnDash.className = "px-4 py-2 rounded-lg text-sm font-semibold transition bg-white text-vinotinto shadow";
+                btnReg.className = "px-4 py-2 rounded-lg text-sm font-semibold transition text-white hover:bg-white hover:bg-opacity-10";
+            }
+        }
+
+        function actualizarDashboard(datos) {
+            let total = datos.length;
+            let aprobados = 0, pendientes = 0, enRevision = 0, rechazados = 0, completos = 0;
+            let rango04 = 0, rango58 = 0, rango915 = 0, rango16 = 0;
+
+            datos.forEach(item => {
+                if (item.estado === "Aprobado") aprobados++;
+                else if (item.estado === "En Revisión") enRevision++;
+                else if (item.estado === "Rechazado") rechazados++;
+                else pendientes++;
+
+                let docsCount = 0;
+                if (item.docs) {
+                    Object.values(item.docs).forEach(url => {
+                        if (esUrlValida(url)) docsCount++;
+                    });
+                }
+
+                if (docsCount === 16) completos++;
+                if (docsCount <= 4) rango04++;
+                else if (docsCount <= 8) rango58++;
+                else if (docsCount <= 15) rango915++;
+                else rango16++;
+            });
+
+            document.getElementById("kpiTotal").innerText = total;
+            document.getElementById("kpiAprobados").innerText = aprobados;
+            document.getElementById("kpiPendientes").innerText = pendientes;
+            document.getElementById("kpiCompletos").innerText = completos;
+
+            const ctxEstados = document.getElementById("chartEstados").getContext("2d");
+            if (chartEstadosInstance) chartEstadosInstance.destroy();
+            chartEstadosInstance = new Chart(ctxEstados, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Aprobado', 'Pendiente', 'En Revisión', 'Rechazado'],
+                    datasets: [{
+                        data: [aprobados, pendientes, enRevision, rechazados],
+                        backgroundColor: ['#008f4c', '#f59e0b', '#0b3b70', '#ef4444']
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            const ctxChecklist = document.getElementById("chartChecklist").getContext("2d");
+            if (chartChecklistInstance) chartChecklistInstance.destroy();
+            chartChecklistInstance = new Chart(ctxChecklist, {
+                type: 'bar',
+                data: {
+                    labels: ['0 - 4 Docs', '5 - 8 Docs', '9 - 15 Docs', '16 Docs (Completo)'],
+                    datasets: [{
+                        label: 'Número de Expedientes',
+                        data: [rango04, rango58, rango915, rango16],
+                        backgroundColor: '#0b3b70'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+        }
+
+        function abrirModalNuevo() {
+            document.getElementById("modalTitulo").innerText = "Nuevo Registro";
+            document.getElementById("registroForm").reset();
+            document.getElementById("campoFila").value = "";
+            document.getElementById("campoEstado").value = "Pendiente";
+            existingDocsMap = {};
+            docsToDeleteList = [];
+            generarChecklistDocs({});
+            document.getElementById("modalForm").classList.remove("hidden");
+        }
+
+        function abrirModalEditar(fila) {
+            const registro = datosGlobales.find(r => r.fila === fila);
+            if (!registro) return;
+
+            document.getElementById("modalTitulo").innerText = "Editar Liquidación y Documentos";
+            document.getElementById("campoFila").value = registro.fila;
+            document.getElementById("campoArchivo").value = registro.archivo;
+            document.getElementById("campoLiquidacion").value = registro.liquidacion;
+            document.getElementById("campoBeneficiario").value = registro.beneficiario;
+            document.getElementById("campoIdentificacion").value = registro.identificacion;
+            document.getElementById("campoEstado").value = registro.estado || "Pendiente";
+
+            docsToDeleteList = [];
+            existingDocsMap = Object.assign({}, registro.docs || {});
+            generarChecklistDocs(existingDocsMap, registro);
+
+            if (registro.detallesDoc1) {
+                document.getElementById("fecha_liq_doc1").value = registro.detallesDoc1.fechaLiquidacion || "";
+                document.getElementById("mat_doc1").value = registro.detallesDoc1.matriculaInmobiliaria || "";
+                document.getElementById("nro_doc_reg_doc1").value = registro.detallesDoc1.nroDocRegistro || "";
+                document.getElementById("fecha_doc1").value = registro.detallesDoc1.fechaDocumento || "";
+                document.getElementById("origen_doc1").value = registro.detallesDoc1.origenDoc || "";
+                document.getElementById("val_impuesto_doc1").value = registro.detallesDoc1.valorImpuesto || "";
+                document.getElementById("val_total_doc1").value = registro.detallesDoc1.valorTotalPago || "";
+            }
+
+            if (registro.detallesDoc2) {
+                document.getElementById("estado_lista_doc2").value = registro.detallesDoc2.estadoLista || "Lista ( )";
+                document.getElementById("fecha_folio_doc2").value = registro.detallesDoc2.fechaFolio || "";
+            }
+
+            if (registro.detallesDoc3) {
+                const inpSade3 = document.getElementById("sade_req_orip_doc3");
+                const inpFecha3 = document.getElementById("fecha_req_orip_doc3");
+                if (inpSade3) inpSade3.value = registro.detallesDoc3.sadeRequerimiento || "";
+                if (inpFecha3) inpFecha3.value = registro.detallesDoc3.fechaRequerimiento || "";
+            }
+
+            if (registro.extrasDocs) {
+                const inpDoc4 = document.getElementById("recibido_completo_doc4");
+                if (inpDoc4 && registro.extrasDocs.doc4) inpDoc4.value = registro.extrasDocs.doc4;
+            }
+
+            document.getElementById("modalForm").classList.remove("hidden");
+        }
+
+        function toggleDesplegable(key) {
+            const panel = document.getElementById(`panel_${key}`);
+            const icono = document.getElementById(`icon_${key}`);
+            if (panel.classList.contains('hidden')) {
+                panel.classList.remove('hidden');
+                icono.classList.replace('fa-chevron-down', 'fa-chevron-up');
+            } else {
+                panel.classList.add('hidden');
+                icono.classList.replace('fa-chevron-up', 'fa-chevron-down');
+            }
+        }
+
+        function generarChecklistDocs(docs, registro = null) {
+            const container = document.getElementById("contenedorDocs");
+            const esConsulta = usuarioActual && usuarioActual.rol === "Consulta";
+
+            container.innerHTML = docKeys.map(k => {
+                const url = (docs[k] || '').trim();
+                const tieneDoc = esUrlValida(url);
+
+                let panelContent = '';
+                if (k === 'doc1') {
+                    panelContent = `
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Fecha Liquidación</label>
+                                <input type="date" id="fecha_liq_doc1" ${esConsulta ? 'disabled' : ''} class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-vinotinto bg-slate-50">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">No. Matrícula Inmobiliaria</label>
+                                <input type="text" id="mat_doc1" ${esConsulta ? 'disabled' : ''} placeholder="Ej: 370-12345" class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-vinotinto bg-slate-50">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Nro. Doc. Registro</label>
+                                <input type="text" id="nro_doc_reg_doc1" ${esConsulta ? 'disabled' : ''} placeholder="Número de documento..." class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-vinotinto bg-slate-50">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Fecha Documento</label>
+                                <input type="date" id="fecha_doc1" ${esConsulta ? 'disabled' : ''} class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-vinotinto bg-slate-50">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Origen Doc</label>
+                                <input type="text" id="origen_doc1" ${esConsulta ? 'disabled' : ''} placeholder="Entidad o dependencia..." class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-vinotinto bg-slate-50">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Valor Impuesto ($)</label>
+                                <input type="text" inputmode="decimal" id="val_impuesto_doc1" ${esConsulta ? 'disabled' : ''} placeholder="0.00" class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-vinotinto bg-slate-50">
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Valor Total del Pago en el Reporte ($)</label>
+                                <input type="text" inputmode="decimal" id="val_total_doc1" ${esConsulta ? 'disabled' : ''} placeholder="0.00" class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-vinotinto bg-slate-50">
+                            </div>
+                        </div>
+                    `;
+                } else if (k === 'doc2') {
+                    panelContent = `
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Estado Folio VUR ORIP</label>
+                                <select id="estado_lista_doc2" ${esConsulta ? 'disabled' : ''} class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-vinotinto bg-slate-50">
+                                    <option value="Lista ( )">Lista ( ) - Sin anotaciones</option>
+                                    <option value="Lista (X)">Lista (X) - Con anotaciones</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Fecha Última Anotación / Folio</label>
+                                <input type="date" id="fecha_folio_doc2" ${esConsulta ? 'disabled' : ''} class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-vinotinto bg-slate-50">
+                            </div>
+                        </div>
+                    `;
+                } else if (k === 'doc3') {
+                    const sadeDoc3Val = (registro && registro.detallesDoc3 && registro.detallesDoc3.sadeRequerimiento)
+                        ? String(registro.detallesDoc3.sadeRequerimiento).replace(/"/g, '&quot;')
+                        : '';
+                    const fechaDoc3Val = (registro && registro.detallesDoc3 && registro.detallesDoc3.fechaRequerimiento)
+                        ? String(registro.detallesDoc3.fechaRequerimiento)
+                        : '';
+
+                    panelContent = `
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">SADE Requerimiento ORIP</label>
+                                <input type="text" id="sade_req_orip_doc3" value="${sadeDoc3Val}" ${esConsulta ? 'disabled' : ''} placeholder="Ingrese SADE..." class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-vinotinto bg-slate-50">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Fecha Requerimiento ORIP</label>
+                                <input type="date" id="fecha_req_orip_doc3" value="${fechaDoc3Val}" ${esConsulta ? 'disabled' : ''} class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-vinotinto bg-slate-50">
+                            </div>
+                        </div>
+                    `;
+                } else if (k === 'doc4') {
+                    panelContent = `
+                        <div class="grid grid-cols-1 gap-3">
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Recibido Completo o No</label>
+                                <input type="text" id="recibido_completo_doc4" ${esConsulta ? 'disabled' : ''} placeholder="Ingrese detalle..." class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-vinotinto bg-slate-50">
+                            </div>
+                        </div>
+                    `;
+                } else if (k === 'doc5') {
+                    panelContent = `
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">SADE Requerimiento Tesorería</label>
+                                <input type="text" id="sade_req_tesoreria_doc5" ${esConsulta ? 'disabled' : ''} placeholder="Ingrese SADE..." class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-vinotinto bg-slate-50">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Fecha del Requerimiento</label>
+                                <input type="date" id="fecha_req_doc5" ${esConsulta ? 'disabled' : ''} class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-vinotinto bg-slate-50">
+                            </div>
+                        </div>
+                    `;
+                } else if (k === 'doc6') {
+                    panelContent = `
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">SADE Respuesta Tesorería</label>
+                                <input type="text" id="sade_resp_tesoreria_doc6" ${esConsulta ? 'disabled' : ''} placeholder="Ingrese SADE..." class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-vinotinto bg-slate-50">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Fecha Respuesta Tesorería</label>
+                                <input type="date" id="fecha_resp_tesoreria_doc6" ${esConsulta ? 'disabled' : ''} class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-vinotinto bg-slate-50">
+                            </div>
+                        </div>
+                    `;
+                } else if (k === 'doc9') {
+                    panelContent = `
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">SADE Invitación</label>
+                                <input type="text" id="sade_invitacion_doc9" ${esConsulta ? 'disabled' : ''} placeholder="Ingrese SADE..." class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-vinotinto bg-slate-50">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Fecha Invitación</label>
+                                <input type="date" id="fecha_invitacion_doc9" ${esConsulta ? 'disabled' : ''} class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-vinotinto bg-slate-50">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Estado del Envío</label>
+                                <input type="text" id="estado_envio_doc9" ${esConsulta ? 'disabled' : ''} placeholder="Estado del envío..." class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-vinotinto bg-slate-50">
+                            </div>
+                        </div>
+                    `;
+                } else if (k === 'doc11') {
+                    panelContent = `
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Denuncia SADE</label>
+                                <input type="text" id="denuncia_sade_doc11" ${esConsulta ? 'disabled' : ''} placeholder="Ingrese Denuncia Sade..." class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-vinotinto bg-slate-50">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Denuncia Fecha</label>
+                                <input type="date" id="denuncia_fecha_doc11" ${esConsulta ? 'disabled' : ''} class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-vinotinto bg-slate-50">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">SADE a Supernotariado</label>
+                                <input type="text" id="sade_supernotariado_doc11" ${esConsulta ? 'disabled' : ''} placeholder="Ingrese SADE..." class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-vinotinto bg-slate-50">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Fecha a Supernotariado</label>
+                                <input type="date" id="fecha_supernotariado_doc11" ${esConsulta ? 'disabled' : ''} class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-vinotinto bg-slate-50">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">SADE Oficio Notificación</label>
+                                <input type="text" id="sade_oficio_notificacion_doc11" ${esConsulta ? 'disabled' : ''} placeholder="Ingrese SADE..." class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-vinotinto bg-slate-50">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Fecha Oficio Notificación</label>
+                                <input type="date" id="fecha_oficio_notificacion_doc11" ${esConsulta ? 'disabled' : ''} class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-vinotinto bg-slate-50">
+                            </div>
+                        </div>
+                    `;
+                } else if (k === 'doc13') {
+                    panelContent = `
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Fecha Derecho de Petición</label>
+                                <input type="date" id="fecha_peticion_doc13" ${esConsulta ? 'disabled' : ''} class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-vinotinto bg-slate-50">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">SADE Respuesta Derecho de Petición</label>
+                                <input type="text" id="sade_respuesta_peticion_doc13" ${esConsulta ? 'disabled' : ''} placeholder="Ingrese SADE..." class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-vinotinto bg-slate-50">
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    panelContent = `
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Observaciones / Notas del Documento</label>
+                                <input type="text" id="obs_${k}" ${esConsulta ? 'disabled' : ''} placeholder="Agregar nota o número de radicado..." class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-vinotinto bg-slate-50">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Fecha del Documento</label>
+                                <input type="date" id="fecha_${k}" ${esConsulta ? 'disabled' : ''} class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-vinotinto bg-slate-50">
+                            </div>
+                        </div>
+                    `;
+                }
+
+                return `
+                    <div class="bg-slate-50 rounded-xl border border-slate-200/60 overflow-hidden transition duration-150">
+                        <div class="flex items-center justify-between p-2.5 hover:bg-sky-50/50 text-xs">
+                            <div class="flex items-center space-x-2 w-2/3">
+                                <button type="button" onclick="toggleDesplegable('${k}')" title="Desplegar campos" class="text-slate-400 hover:text-vinotinto p-1 transition">
+                                    <i id="icon_${k}" class="fa-solid fa-chevron-down text-xs"></i>
+                                </button>
+                                <i class="fa-solid fa-file-lines text-vinotinto text-sm"></i>
+                                <span class="font-medium text-slate-700 truncate">${docNames[k]}</span>
+                            </div>
+                            
+                            <div class="flex items-center space-x-1.5 w-1/3 justify-end">
+                                ${tieneDoc ? `
+                                    <button type="button" onclick="abrirVisorPdf('${url}', '${docNames[k]}')" title="Ver archivo" class="p-1.5 text-slate-600 hover:text-vinotinto hover:bg-white rounded-lg border border-slate-200 transition shadow-sm">
+                                        <i class="fa-solid fa-eye text-xs"></i>
+                                    </button>
+                                    ${!esConsulta ? `
+                                    <button type="button" onclick="eliminarDocumento('${k}')" title="Eliminar archivo" class="p-1.5 text-slate-400 hover:text-red-600 hover:bg-white rounded-lg border border-slate-200 transition shadow-sm">
+                                        <i class="fa-solid fa-trash-can text-xs"></i>
+                                    </button>
+                                    ` : ''}
+                                ` : `
+                                    <span class="text-slate-400 text-[10px] font-medium mr-1">Pendiente</span>
+                                `}
+                                ${!esConsulta ? `
+                                <label for="file_${k}" title="Adjuntar PDF o Imagen" class="cursor-pointer p-1.5 text-slate-600 hover:text-vinotinto hover:bg-white rounded-lg border border-slate-200 transition shadow-sm flex items-center justify-center bg-white">
+                                    <i class="fa-solid fa-paperclip text-xs"></i>
+                                    <input type="file" id="file_${k}" accept="application/pdf,image/png,image/jpeg,image/jpg" class="hidden" onchange="actualizarNombreAdjunto(this, 'label_${k}', '${k}')">
+                                </label>
+                                ` : ''}
+                                <span id="label_${k}" class="text-[10px] text-slate-400 max-w-[120px] truncate hidden"></span>
+                            </div>
+                        </div>
+
+                        <div id="panel_${k}" class="hidden p-3.5 bg-white border-t border-slate-200/80 space-y-2 text-xs">
+                            ${panelContent}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function limpiarCamposDocumento(key) {
+            if (key === 'doc1') {
+                ['fecha_liq_doc1', 'mat_doc1', 'nro_doc_reg_doc1', 'fecha_doc1', 'origen_doc1', 'val_impuesto_doc1', 'val_total_doc1']
+                    .forEach(id => {
+                        const el = document.getElementById(id);
+                        if (el) el.value = '';
+                    });
+            } else if (key === 'doc2') {
+                const estadoEl = document.getElementById('estado_lista_doc2');
+                const fechaEl = document.getElementById('fecha_folio_doc2');
+                if (estadoEl) estadoEl.value = 'Lista ( )';
+                if (fechaEl) fechaEl.value = '';
+            } else if (key === 'doc3') {
+                const sadeEl = document.getElementById('sade_req_orip_doc3');
+                const fechaEl = document.getElementById('fecha_req_orip_doc3');
+                if (sadeEl) sadeEl.value = '';
+                if (fechaEl) fechaEl.value = '';
+            } else if (key === 'doc4') {
+                const recEl = document.getElementById('recibido_completo_doc4');
+                if (recEl) recEl.value = '';
+            } else if (key === 'doc5') {
+                ['sade_req_tesoreria_doc5', 'fecha_req_doc5'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.value = '';
+                });
+            } else if (key === 'doc6') {
+                ['sade_resp_tesoreria_doc6', 'fecha_resp_tesoreria_doc6'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.value = '';
+                });
+            } else if (key === 'doc9') {
+                ['sade_invitacion_doc9', 'fecha_invitacion_doc9', 'estado_envio_doc9'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.value = '';
+                });
+            } else if (key === 'doc11') {
+                ['denuncia_sade_doc11', 'denuncia_fecha_doc11', 'sade_supernotariado_doc11', 'fecha_supernotariado_doc11', 'sade_oficio_notificacion_doc11', 'fecha_oficio_notificacion_doc11']
+                    .forEach(id => {
+                        const el = document.getElementById(id);
+                        if (el) el.value = '';
+                    });
+            } else if (key === 'doc13') {
+                ['fecha_peticion_doc13', 'sade_respuesta_peticion_doc13'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.value = '';
+                });
+            } else {
+                const obsEl = document.getElementById(`obs_${key}`);
+                const fechaEl = document.getElementById(`fecha_${key}`);
+                if (obsEl) obsEl.value = '';
+                if (fechaEl) fechaEl.value = '';
+            }
+
+            const extraEl = document.getElementById(`extra_${key}`);
+            if (extraEl) extraEl.value = '';
+
+            const fileInput = document.getElementById(`file_${key}`);
+            if (fileInput) fileInput.value = '';
+
+            const lbl = document.getElementById(`label_${key}`);
+            if (lbl) {
+                lbl.innerText = '';
+                lbl.classList.add('hidden');
+            }
+        }
+
+        function eliminarDocumento(key) {
+            if (confirm("¿Deseas eliminar este archivo de Google Drive? Recuerda presionar 'Guardar Cambios' para confirmar.")) {
+                const urlAEliminar = existingDocsMap[key];
+                if (urlAEliminar && urlAEliminar.trim() !== '') {
+                    docsToDeleteList.push(urlAEliminar.trim());
+                }
+                existingDocsMap[key] = '';
+                generarChecklistDocs(existingDocsMap);
+                limpiarCamposDocumento(key);
+            }
+        }
+
+        function actualizarNombreAdjunto(input, labelId, key) {
+            const lbl = document.getElementById(labelId);
+            if (!input.files || !input.files[0]) {
+                if (lbl) {
+                    lbl.innerText = "";
+                    lbl.classList.add("hidden");
+                }
+                return;
+            }
+
+            const urlAnterior = (existingDocsMap[key] || "").trim();
+            if (esUrlValida(urlAnterior)) {
+                const confirmarReemplazo = confirm(
+                    `Ya existe un archivo cargado en "${docNames[key]}".\n¿Deseas reemplazarlo por "${input.files[0].name}"? Solo quedará el último archivo.`
+                );
+                if (!confirmarReemplazo) {
+                    input.value = "";
+                    if (lbl) {
+                        lbl.innerText = "";
+                        lbl.classList.add("hidden");
+                    }
+                    return;
+                }
+                if (!docsToDeleteList.includes(urlAnterior)) {
+                    docsToDeleteList.push(urlAnterior);
+                }
+            }
+
+            if (lbl) {
+                lbl.innerText = input.files[0].name;
+                lbl.classList.remove("hidden");
+                lbl.classList.add("text-emerald-600", "font-medium");
+            }
+        }
+
+        function cerrarModal() {
+            document.getElementById("modalForm").classList.add("hidden");
+        }
+
+        async function guardarRegistro(e) {
+            e.preventDefault();
+            if (usuarioActual && usuarioActual.rol === "Consulta") {
+                alert("Los usuarios con rol 'Consulta' no tienen permisos para guardar cambios.");
+                return;
+            }
+
+            const btn = document.getElementById("btnGuardar");
+            btn.disabled = true;
+
+            const modalLoading = document.getElementById("modalLoading");
+            const loadingText = document.getElementById("loadingText");
+            const loadingBar = document.getElementById("loadingBar");
+
+            modalLoading.classList.remove("hidden");
+            modalLoading.classList.add("flex");
+            loadingBar.style.width = "20%";
+            loadingText.innerText = "Procesando información...";
+
+            const filaVal = document.getElementById("campoFila").value;
+            const esEdicion = filaVal !== "" && filaVal !== null && filaVal !== undefined;
+
+            const filesPayload = {};
+            let countFiles = 0;
+
+            for (const k of docKeys) {
+                const input = document.getElementById(`file_${k}`);
+                if (input && input.files && input.files.length > 0) {
+                    countFiles++;
+                    filesPayload[k] = await readFileAsBase64(input.files[0]);
+                }
+            }
+
+            loadingBar.style.width = "50%";
+            loadingText.innerText = countFiles > 0 ? `Subiendo ${countFiles} documento(s) y aplicando OCR...` : "Sincronizando registro...";
+
+            const extrasDocsPayload = {};
+            for (let d = 4; d <= 16; d++) {
+                const kDoc = `doc${d}`;
+                const el = document.getElementById(`extra_${kDoc}`);
+                if (el) {
+                    extrasDocsPayload[kDoc] = el.value.trim();
+                } else if (d === 4) {
+                    const rec4 = document.getElementById("recibido_completo_doc4");
+                    extrasDocsPayload[kDoc] = rec4 ? rec4.value.trim() : "";
+                } else {
+                    const obsEl = document.getElementById(`obs_${kDoc}`);
+                    extrasDocsPayload[kDoc] = obsEl ? obsEl.value.trim() : "";
+                }
+            }
+
+            const doc1Borrado = !existingDocsMap.doc1 && !filesPayload.doc1;
+            const doc2Borrado = !existingDocsMap.doc2 && !filesPayload.doc2;
+            const doc3Borrado = !existingDocsMap.doc3 && !filesPayload.doc3;
+
+            for (let d = 4; d <= 16; d++) {
+                const kDoc = `doc${d}`;
+                if (!existingDocsMap[kDoc] && !filesPayload[kDoc]) {
+                    extrasDocsPayload[kDoc] = "";
+                }
+            }
+
+            const payload = {
+                action: esEdicion ? 'update' : 'create',
+                fila: esEdicion ? parseInt(filaVal, 10) : null,
+                archivo: document.getElementById("campoArchivo").value.trim(),
+                liquidacion: document.getElementById("campoLiquidacion").value.trim(),
+                beneficiario: document.getElementById("campoBeneficiario").value.trim(),
+                identificacion: document.getElementById("campoIdentificacion").value.trim(),
+                estado: document.getElementById("campoEstado").value,
+                existingDocs: existingDocsMap,
+                docsToDelete: docsToDeleteList,
+                files: filesPayload,
+                detallesDoc1: doc1Borrado ? {
+                    fechaLiquidacion: "",
+                    matriculaInmobiliaria: "",
+                    nroDocRegistro: "",
+                    fechaDocumento: "",
+                    origenDoc: "",
+                    valorImpuesto: "",
+                    valorTotalPago: ""
+                } : {
+                    fechaLiquidacion: document.getElementById("fecha_liq_doc1")?.value || "",
+                    matriculaInmobiliaria: document.getElementById("mat_doc1")?.value || "",
+                    nroDocRegistro: document.getElementById("nro_doc_reg_doc1")?.value || "",
+                    fechaDocumento: document.getElementById("fecha_doc1")?.value || "",
+                    origenDoc: document.getElementById("origen_doc1")?.value || "",
+                    valorImpuesto: document.getElementById("val_impuesto_doc1")?.value || "",
+                    valorTotalPago: document.getElementById("val_total_doc1")?.value || ""
+                },
+                detallesDoc2: doc2Borrado ? {
+                    estadoLista: "Lista ( )",
+                    fechaFolio: ""
+                } : {
+                    estadoLista: document.getElementById("estado_lista_doc2") ? document.getElementById("estado_lista_doc2").value : "Lista ( )",
+                    fechaFolio: document.getElementById("fecha_folio_doc2") ? document.getElementById("fecha_folio_doc2").value : ""
+                },
+                detallesDoc3: doc3Borrado ? {
+                    sadeRequerimiento: "",
+                    fechaRequerimiento: ""
+                } : {
+                    sadeRequerimiento: document.getElementById("sade_req_orip_doc3") ? document.getElementById("sade_req_orip_doc3").value.trim() : "",
+                    fechaRequerimiento: document.getElementById("fecha_req_orip_doc3") ? document.getElementById("fecha_req_orip_doc3").value : ""
+                },
+                extrasDocs: extrasDocsPayload
+            };
+
+            try {
+                loadingBar.style.width = "80%";
+
+                await fetch(POST_API_URL, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify(payload)
+                });
+
+                loadingBar.style.width = "100%";
+                loadingText.innerText = "¡Guardado con éxito!";
+
+                setTimeout(() => {
+                    modalLoading.classList.add("hidden");
+                    modalLoading.classList.remove("flex");
+                    loadingBar.style.width = "0%";
+
+                    cerrarModal();
+                    cargarDatos();
+                    btn.disabled = false;
+                }, 2500);
+
+            } catch (err) {
+                modalLoading.classList.add("hidden");
+                modalLoading.classList.remove("flex");
+                alert("Error de conexión al guardar.");
+                btn.disabled = false;
+            }
+        }
+
+        function readFileAsBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => {
+                    const raw = reader.result.split(',')[1];
+                    resolve({ name: file.name, type: file.type, bytes: raw });
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+    </script>
+</body>
+</html>
