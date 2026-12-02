@@ -1289,6 +1289,71 @@ options: { responsive: true, maintainAspectRatio: false }
                 `;
             }).join('');
         }
+function limpiarCamposDocumento(key) {
+            if (key === 'doc1') {
+                ['fecha_liq_doc1', 'mat_doc1', 'nro_doc_reg_doc1', 'fecha_doc1', 'origen_doc1', 'val_impuesto_doc1', 'val_total_doc1']
+                    .forEach(id => {
+                        const el = document.getElementById(id);
+                        if (el) el.value = '';
+                    });
+            } else if (key === 'doc2') {
+                const estadoEl = document.getElementById('estado_lista_doc2');
+                const fechaEl = document.getElementById('fecha_folio_doc2');
+                if (estadoEl) estadoEl.value = 'Lista ( )';
+                if (fechaEl) fechaEl.value = '';
+            } else if (key === 'doc3') {
+                const sadeEl = document.getElementById('sade_req_orip_doc3');
+                const fechaEl = document.getElementById('fecha_req_orip_doc3');
+                if (sadeEl) sadeEl.value = '';
+                if (fechaEl) fechaEl.value = '';
+            } else if (key === 'doc4') {
+                const recEl = document.getElementById('recibido_completo_doc4');
+                if (recEl) recEl.value = '';
+            } else if (key === 'doc5') {
+                ['sade_req_tesoreria_doc5', 'fecha_req_doc5'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.value = '';
+                });
+            } else if (key === 'doc6') {
+                ['sade_resp_tesoreria_doc6', 'fecha_resp_tesoreria_doc6'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.value = '';
+                });
+            } else if (key === 'doc9') {
+                ['sade_invitacion_doc9', 'fecha_invitacion_doc9', 'estado_envio_doc9'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.value = '';
+                });
+            } else if (key === 'doc11') {
+                ['denuncia_sade_doc11', 'denuncia_fecha_doc11', 'sade_supernotariado_doc11', 'fecha_supernotariado_doc11', 'sade_oficio_notificacion_doc11', 'fecha_oficio_notificacion_doc11']
+                    .forEach(id => {
+                        const el = document.getElementById(id);
+                        if (el) el.value = '';
+                    });
+            } else if (key === 'doc13') {
+                ['fecha_peticion_doc13', 'sade_respuesta_peticion_doc13'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.value = '';
+                });
+            } else {
+                const obsEl = document.getElementById(`obs_${key}`);
+                const fechaEl = document.getElementById(`fecha_${key}`);
+                if (obsEl) obsEl.value = '';
+                if (fechaEl) fechaEl.value = '';
+            }
+
+            const extraEl = document.getElementById(`extra_${key}`);
+            if (extraEl) extraEl.value = '';
+
+            const fileInput = document.getElementById(`file_${key}`);
+            if (fileInput) fileInput.value = '';
+
+            const lbl = document.getElementById(`label_${key}`);
+            if (lbl) {
+                lbl.innerText = '';
+                lbl.classList.add('hidden');
+            }
+        }
 
         function eliminarDocumento(key) {
             if (confirm("¿Deseas eliminar este archivo de Google Drive? Recuerda presionar 'Guardar Cambios' para confirmar.")) {
@@ -1298,6 +1363,7 @@ options: { responsive: true, maintainAspectRatio: false }
                 }
                 existingDocsMap[key] = '';
                 generarChecklistDocs(existingDocsMap);
+                limpiarCamposDocumento(key);
             }
         }
 
