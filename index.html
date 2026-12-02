@@ -1424,7 +1424,16 @@ function limpiarCamposDocumento(key) {
                 const el = document.getElementById(`extra_doc${i}`);
                 extrasDocsPayload[`doc${i}`] = el ? el.value.trim() : "";
             }
+const doc1Borrado = !existingDocsMap.doc1 && !filesPayload.doc1;
+            const doc2Borrado = !existingDocsMap.doc2 && !filesPayload.doc2;
+            const doc3Borrado = !existingDocsMap.doc3 && !filesPayload.doc3;
 
+            for (let d = 4; d <= 16; d++) {
+                const kDoc = `doc${d}`;
+                if (!existingDocsMap[kDoc] && !filesPayload[kDoc]) {
+                    extrasDocsPayload[kDoc] = "";
+                }
+            }
             const payload = {
                 action: esEdicion ? 'update' : 'create',
                 fila: esEdicion ? parseInt(filaVal, 10) : null,
@@ -1436,7 +1445,15 @@ function limpiarCamposDocumento(key) {
                 existingDocs: existingDocsMap,
                 docsToDelete: docsToDeleteList,
                 files: filesPayload,
-                detallesDoc1: {
+                detallesDoc1: doc1Borrado ? {
+                    fechaLiquidacion: "",
+                    matriculaInmobiliaria: "",
+                    nroDocRegistro: "",
+                    fechaDocumento: "",
+                    origenDoc: "",
+                    valorImpuesto: "",
+                    valorTotalPago: ""
+                } : {
                     fechaLiquidacion: document.getElementById("fecha_liq_doc1")?.value || "",
                     matriculaInmobiliaria: document.getElementById("mat_doc1")?.value || "",
                     nroDocRegistro: document.getElementById("nro_doc_reg_doc1")?.value || "",
@@ -1445,16 +1462,20 @@ function limpiarCamposDocumento(key) {
                     valorImpuesto: document.getElementById("val_impuesto_doc1")?.value || "",
                     valorTotalPago: document.getElementById("val_total_doc1")?.value || ""
                 },
-                detallesDoc2: {
+                detallesDoc2: doc2Borrado ? {
+                    estadoLista: "Lista ( )",
+                    fechaFolio: ""
+                } : {
                     estadoLista: document.getElementById("estado_lista_doc2") ? document.getElementById("estado_lista_doc2").value : "Lista ( )",
                     fechaFolio: document.getElementById("fecha_folio_doc2") ? document.getElementById("fecha_folio_doc2").value : ""
                 },
-                detallesDoc3: {
+                detallesDoc3: doc3Borrado ? {
+                    sadeRequerimiento: "",
+                    fechaRequerimiento: ""
+                } : {
                     sadeRequerimiento: document.getElementById("sade_req_orip_doc3") ? document.getElementById("sade_req_orip_doc3").value.trim() : "",
                     fechaRequerimiento: document.getElementById("fecha_req_orip_doc3") ? document.getElementById("fecha_req_orip_doc3").value : ""
                 },
-                extrasDocs: extrasDocsPayload
-            };
 
             try {
                 loadingBar.style.width = "80%";
