@@ -1367,17 +1367,40 @@ function limpiarCamposDocumento(key) {
             }
         }
 
-        function actualizarNombreAdjunto(input, labelId) {
-            const lbl = document.getElementById(labelId);
-            if (input.files && input.files[0]) {
-                lbl.innerText = input.files[0].name;
-                lbl.classList.remove("hidden");
-                lbl.classList.add("text-emerald-600", "font-medium");
-            } else {
+        function actualizarNombreAdjunto(input, labelId, key) {
+    const lbl = document.getElementById(labelId);
+    if (!input.files || !input.files[0]) {
+        if (lbl) {
+            lbl.innerText = "";
+            lbl.classList.add("hidden");
+        }
+        return;
+    }
+
+    const urlAnterior = (existingDocsMap[key] || "").trim();
+    if (esUrlValida(urlAnterior)) {
+        const confirmarReemplazo = confirm(
+            `Ya existe un archivo cargado en "${docNames[key]}".\n¿Deseas reemplazarlo por "${input.files[0].name}"? Solo quedará el último archivo.`
+        );
+        if (!confirmarReemplazo) {
+            input.value = "";
+            if (lbl) {
                 lbl.innerText = "";
                 lbl.classList.add("hidden");
             }
+            return;
         }
+        if (!docsToDeleteList.includes(urlAnterior)) {
+            docsToDeleteList.push(urlAnterior);
+        }
+    }
+
+    if (lbl) {
+        lbl.innerText = input.files[0].name;
+        lbl.classList.remove("hidden");
+        lbl.classList.add("text-emerald-600", "font-medium");
+    }
+}
 
         function cerrarModal() {
             document.getElementById("modalForm").classList.add("hidden");
